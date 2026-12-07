@@ -1,0 +1,77 @@
+### Products API request collection (VS Code REST Client)
+@base = http://localhost:3000
+
+### 1. List all
+GET {{base}}/products
+
+### 2. One product (happy path)
+GET {{base}}/products/4
+
+### 3. Unknown id -> 404
+GET {{base}}/products/999
+
+### 4. Non-numeric id -> 400
+GET {{base}}/products/abc
+
+### 5. By category
+GET {{base}}/products/category/jeans
+
+### 6. Category with no products -> 200 and []
+GET {{base}}/products/category/hats
+
+### 7. Query filters, alone and combined
+GET {{base}}/products?category=jeans
+###
+GET {{base}}/products?inStock=true
+###
+GET {{base}}/products?minPrice=1000&maxPrice=3000
+###
+GET {{base}}/products?category=jackets&inStock=true&maxPrice=3000
+
+### 8. Filters that match nothing -> 200 and []
+GET {{base}}/products?category=jeans&minPrice=9000
+
+### 9. Bad query value -> 400
+GET {{base}}/products?inStock=maybe
+###
+GET {{base}}/products?minPrice=cheap
+
+### 10. Create (201)
+POST {{base}}/products
+Content-Type: application/json
+
+{
+  "name": "Linen Shirt",
+  "description": "Breathable summer shirt.",
+  "price": 950,
+  "category": "shirts",
+  "sizes": ["M", "L"],
+  "colors": ["white"],
+  "inStock": true
+}
+
+### 11. Create with a missing field -> 400
+POST {{base}}/products
+Content-Type: application/json
+
+{ "name": "Broken", "price": 100 }
+
+### 12. PATCH only price -> other fields unchanged
+PATCH {{base}}/products/1
+Content-Type: application/json
+
+{ "price": 499 }
+
+### 13. PATCH unknown id -> 404
+PATCH {{base}}/products/999
+Content-Type: application/json
+
+{ "price": 1 }
+
+### 14. Delete (204), then confirm it is gone
+DELETE {{base}}/products/2
+###
+GET {{base}}/products/2
+
+### 15. Delete unknown id -> 404
+DELETE {{base}}/products/999

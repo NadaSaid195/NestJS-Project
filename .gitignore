@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+coverage
+
+# scaffold-generated agent helper files
+.agents
+.claude
+AGENTS.md
+CLAUDE.md
