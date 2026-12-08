@@ -18,24 +18,12 @@ import type { Product } from './product.interface.js';
 import { ProductBodyPipe } from './pipes/product-body.pipe.js';
 import { ProductsService } from './products.service.js';
 
-/**
- * Routes only: read the request (params, query, body), call the service,
- * return the result. No data logic lives here.
- */
+/** Routes only: read the request, call the service, return the result. */
 @Controller('products')
 export class ProductsController {
-  /**
-   * Dependency injection: we only DECLARE that we need a ProductsService.
-   * Nest sees the constructor parameter type, finds the provider registered
-   * in ProductsModule, and passes in its single shared instance.
-   */
   constructor(private readonly productsService: ProductsService) {}
 
-  /**
-   * GET /products?category=&inStock=&minPrice=&maxPrice=
-   * Query values arrive as strings; the pipes convert them. `optional: true`
-   * lets a pipe pass `undefined` through when the param is absent.
-   */
+  /** GET /products?category=&inStock=&minPrice=&maxPrice= */
   @Get()
   findAll(
     @Query('category') category?: string,
@@ -44,7 +32,7 @@ export class ProductsController {
     minPrice?: number,
     @Query('maxPrice', new ParseFloatPipe({ optional: true }))
     maxPrice?: number,
-  ): Product[] {
+  ): Promise<Product[]> {
     return this.productsService.findAll({
       category,
       inStock,
@@ -53,41 +41,35 @@ export class ProductsController {
     });
   }
 
-  /**
-   * GET /products/category/:category
-   * Declared BEFORE ':id' on purpose. See README: route ordering.
-   */
+  /** Declared BEFORE ':id' so the order stays safe. */
   @Get('category/:category')
-  findByCategory(@Param('category') category: string): Product[] {
+  findByCategory(@Param('category') category: string): Promise<Product[]> {
     return this.productsService.findByCategory(category);
   }
 
-  /** GET /products/:id  (ParseIntPipe turns "abc" into a 400) */
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Product {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Product> {
     return this.productsService.findOne(id);
   }
 
-  /** POST /products  (body validated by ProductBodyPipe, replies 201) */
   @Post()
   @HttpCode(201)
-  create(@Body(new ProductBodyPipe()) dto: CreateProductDto): Product {
+  create(@Body(new ProductBodyPipe()) dto: CreateProductDto): Promise<Product> {
     return this.productsService.create(dto);
   }
 
-  /** PATCH /products/:id  (route param + partial body) */
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body(new ProductBodyPipe(true)) dto: UpdateProductDto,
-  ): Product {
+  ): Promise<Product> {
     return this.productsService.update(id, dto);
   }
 
-  /** DELETE /products/:id  (replies 204 No Content, empty body) */
+  /** Must RETURN the promise, otherwise it answers 204 before the delete finishes. */
   @Delete(':id')
   @HttpCode(204)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.productsService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.productsService.remove(id);
   }
 }

@@ -1,28 +1,28 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import { Test } from '@nestjs/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProductsController } from './products.controller.js';
 import { ProductsService } from './products.service.js';
 
 describe('ProductsController', () => {
+  // The controller only needs *a* ProductsService, so we give it a fake one.
+  const service = { findByCategory: vi.fn() };
   let controller: ProductsController;
 
   beforeEach(async () => {
-    // The testing module needs the same provider ProductsModule registers,
-    // otherwise Nest cannot satisfy the controller's constructor.
-    const module: TestingModule = await Test.createTestingModule({
+    const moduleRef = await Test.createTestingModule({
       controllers: [ProductsController],
-      providers: [ProductsService],
+      providers: [{ provide: ProductsService, useValue: service }],
     }).compile();
-
-    controller = module.get<ProductsController>(ProductsController);
+    controller = moduleRef.get(ProductsController);
   });
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
   });
 
-  it('delegates category listing to the service', () => {
-    const jeans = controller.findByCategory('jeans');
-    expect(jeans.length).toBeGreaterThan(0);
-    expect(jeans.every((p) => p.category === 'jeans')).toBe(true);
+  it('delegates category listing to the service', async () => {
+    service.findByCategory.mockResolvedValue([]);
+    await expect(controller.findByCategory('jeans')).resolves.toEqual([]);
+    expect(service.findByCategory).toHaveBeenCalledWith('jeans');
   });
 });
