@@ -8,3 +8,11 @@ coverage
 .claude
 AGENTS.md
 CLAUDE.md
+
+/src/generated/prisma
+
+# prisma-generated AI helper files
+.windsurf
+
+skills-lock.json
+*.tsbuildinfo
