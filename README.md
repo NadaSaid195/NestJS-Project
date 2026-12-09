@@ -13,6 +13,22 @@ Lint, test, format: `npm run lint`, `npm test`, `npm run format`. Requests to re
 | `PATCH /products/:id` | Update only the fields sent (404 if missing) |
 | `DELETE /products/:id` | Remove, replies 204 (404 if missing) |
 
+## Authentication
+
+Auth is handled by Better Auth (email + password, cookie sessions) under `/api/auth/*`.
+
+| Route | Access |
+|---|---|
+| `POST /api/auth/sign-up/email` | public |
+| `POST /api/auth/sign-in/email` | public |
+| `POST /api/auth/sign-out` | logged in |
+| `GET /me` | logged in |
+| `GET /products`, `/products/:id`, `/products/category/:category` | public |
+| `POST`, `PATCH`, `DELETE /products` | admin only |
+
+New users get the `customer` role. Promote an admin by setting `role = 'admin'` on the user row.
+Setup: add `BETTER_AUTH_SECRET` (`npx auth@latest secret`) and `BETTER_AUTH_URL` to `.env`, then run `npx prisma migrate dev`.
+
 ## Notes
 
 - Layout: controller = routes only, service = all data logic (through `PrismaService`), `PrismaModule` = the database connection.

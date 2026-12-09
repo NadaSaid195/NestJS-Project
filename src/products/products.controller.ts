@@ -12,6 +12,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { AllowAnonymous, Roles } from '@thallesp/nestjs-better-auth';
 import type { CreateProductDto } from './dto/create-product.dto.js';
 import type { UpdateProductDto } from './dto/update-product.dto.js';
 import type { Product } from './product.interface.js';
@@ -24,6 +25,7 @@ export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
   /** GET /products?category=&inStock=&minPrice=&maxPrice= */
+  @AllowAnonymous() // added: public
   @Get()
   findAll(
     @Query('category') category?: string,
@@ -42,22 +44,26 @@ export class ProductsController {
   }
 
   /** Declared BEFORE ':id' so the order stays safe. */
+  @AllowAnonymous() // added: public
   @Get('category/:category')
   findByCategory(@Param('category') category: string): Promise<Product[]> {
     return this.productsService.findByCategory(category);
   }
 
+  @AllowAnonymous() // added: public
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Product> {
     return this.productsService.findOne(id);
   }
 
+  @Roles(['admin']) // added: admin only
   @Post()
   @HttpCode(201)
   create(@Body(new ProductBodyPipe()) dto: CreateProductDto): Promise<Product> {
     return this.productsService.create(dto);
   }
 
+  @Roles(['admin']) // added: admin only
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -67,6 +73,7 @@ export class ProductsController {
   }
 
   /** Must RETURN the promise, otherwise it answers 204 before the delete finishes. */
+  @Roles(['admin']) // added: admin only
   @Delete(':id')
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
